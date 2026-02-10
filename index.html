@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>¿Quieres ser mi San Valentín? 💖</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 🎨 VARIABLES DE COLOR (Pastel y Suaves) */
+        :root {
+            --rosa-claro: #ffdde1;
+            --rosa-fuerte: #ee9ca7;
+            --crema: #fffdf9;
+            --lila: #e6e6fa;
+            --texto: #5a3e3e;
+            --boton-si: #ff8fa3;
+            --boton-no: #a2d2ff;
+        }
+
+        /* 🛠️ ESTILOS GENERALES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden; /* Para que no haya scroll */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--rosa-claro);
+            color: var(--texto);
+        }
+
+        /* 🖼️ FONDO DE FOTOS (Slideshow) */
+        #background-slider {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        /* Capa oscura/blur para que el texto se lea bien */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 230, 235, 0.4); /* Rosado muy transparente */
+            backdrop-filter: blur(5px); /* Efecto borroso elegante */
+            z-index: -1;
+        }
+
+        /* 💌 TARJETA CENTRAL */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 2rem;
+            border-radius: 25px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(238, 156, 167, 0.3);
+            border: 2px solid #fff;
+            position: relative;
+            z-index: 10;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #d63384;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        /* 🔘 BOTONES */
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 1rem;
+        }
+
+        button {
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Nunito', sans-serif;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .btn-si {
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 154, 158, 0.4);
+        }
+
+        .btn-no {
+            background: #fff;
+            color: #888;
+            border: 2px solid #eee;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* 🌸 ANIMACIONES DE FONDO (Pétalos y Corazones) */
+        .falling-element {
+            position: fixed;
+            top: -10%;
+            z-index: 1;
+            pointer-events: none;
+            animation-name: fall;
+            animation-timing-function: linear;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* 💬 MODAL (POP-UP) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            width: 85%;
+            max-width: 350px;
+            transform: scale(0.7);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-text {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 1rem;
+        }
+        
+        .modal-emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .close-btn {
+            background: var(--boton-si);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="background-slider">
+        </div>
+    <div class="overlay"></div>
+
+    <div id="floating-container"></div>
+
+    <div class="card">
+        <h1>¿Quieres ser mi San Valentín? <br> 💘</h1>
+        <div class="btn-container">
+            <button class="btn-si" onclick="responder(true)">❤️ Sí, quiero</button>
+            <button class="btn-no" onclick="responder(false)">💔 No</button>
+        </div>
+    </div>
+
+    <div id="modal" class="modal-overlay" onclick="cerrarModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span id="modal-emoji" class="modal-emoji"></span>
+            <p id="modal-text" class="modal-text"></p>
+            <button class="close-btn" onclick="cerrarModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================
+           📸 CONFIGURACIÓN DE TUS FOTOS AQUÍ
+           Reemplaza estos links con los tuyos
+           ========================================== */
+        const imagenesFondo = [
+            'FOTO.jpg', // Ejemplo 1
+            'FOTO1.jpg', // Ejemplo 2
+            'FOTO2.jpg',
+            'FOTO3.jpg',
+            'FOTO4.jpg',
+            'FOTO5.jpg',
+            'FOTO6.jpg'  // Ejemplo 3
+        ];
+
+        // 1. LÓGICA DEL SLIDER DE FONDO
+        const sliderContainer = document.getElementById('background-slider');
+        let currentSlide = 0;
+
+        // Crear divs para las imágenes
+        imagenesFondo.forEach((img, index) => {
+            const slide = document.createElement('div');
+            slide.classList.add('slide');
+            if(index === 0) slide.classList.add('active');
+            slide.style.backgroundImage = `url('${img}')`;
+            sliderContainer.appendChild(slide);
+        });
+
+        // Cambiar imagen cada 4 segundos
+        setInterval(() => {
+            const slides = document.querySelectorAll('.slide');
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 4000);
+
+        // 2. RESPUESTAS Y MODAL
+        function responder(esSi) {
+            const modal = document.getElementById('modal');
+            const texto = document.getElementById('modal-text');
+            const emoji = document.getElementById('modal-emoji');
+
+            if (esSi) {
+                // Respuesta SÍ
+                emoji.innerHTML = "💖✨";
+                texto.innerHTML = "<b>¡Felicidades!</b><br>Eres lo mejor que me ha pasado.<br><br>Te amooo 😍🌹";
+                lanzarConfeti(); // Efecto extra
+            } else {
+                // Respuesta NO
+                emoji.innerHTML = "😢💔";
+                texto.innerText = "No amas a tu Buche...";
+            }
+            modal.classList.add('open');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('open');
+        }
+
+        // 3. GENERADOR DE FLORES Y CORAZONES CAYENDO
+        function crearElementoFlotante() {
+            const container = document.getElementById('floating-container');
+            const elemento = document.createElement('div');
+            elemento.classList.add('falling-element');
+            
+            // Elegir entre flor o corazón al azar
+            const iconos = ['🌸', '🌹', '💐', '🌺', '💕', '💖'];
+            elemento.innerText = iconos[Math.floor(Math.random() * iconos.length)];
+
+            // Posición aleatoria horizontal
+            elemento.style.left = Math.random() * 100 + 'vw';
+            
+            // Tamaño aleatorio
+            const size = Math.random() * 20 + 10 + 'px';
+            elemento.style.fontSize = size;
+
+            // Duración aleatoria de caída
+            const duration = Math.random() * 3 + 4 + 's';
+            elemento.style.animationDuration = duration;
+
+            container.appendChild(elemento);
+
+            // Eliminar elemento después de la animación para no saturar
+            setTimeout(() => {
+                elemento.remove();
+            }, parseFloat(duration) * 1000);
+        }
+
+        // Crear una flor/corazón cada 400ms
+        setInterval(crearElementoFlotante, 400);
+
+        // 4. CONFETI EXTRA PARA EL "SÍ" (Simple JS)
+        function lanzarConfeti() {
+            for(let i=0; i<50; i++) {
+                setTimeout(crearElementoFlotante, i * 50); // Lluvia rápida
+            }
+        }
+
+    </script>
+</body>
+</html>
